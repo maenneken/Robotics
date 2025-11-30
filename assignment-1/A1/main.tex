@@ -1,0 +1,197 @@
+\documentclass[12pt,fleqn]{article}
+\pagestyle{empty}
+\usepackage[margin=2cm, top=3cm]{geometry} % Set margin and top spacing
+\renewcommand{\thesection}{\Alph{section}} % Sections will be labeled with letters (A, B, C...)
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\setlength{\parindent}{0pt}
+\usepackage{adjustbox}
+
+\begin{document}
+\noindent 
+\huge
+\medskip
+TU Berlin Robotics\\
+\textbf{Lab Assignment \#1}\\
+
+\normalsize
+\noindent
+\bigskip
+\begin{tabular}[c]{|c|c|c|c|c|c|}
+    \hline
+    Student Name & B1 & B4 & B5 & B6 & B7\\
+    \hline
+    \hline
+    Chen-Chun Hsu & X & X & X & X & X \\
+    \hline
+    Felix Wayß & X & X & X & X & X \\
+    \hline
+    Simon Thomas Thomes & X & X & X & X & X \\
+    \hline
+    Caspar Siemssen & X & X & X & X & X \\
+    \hline
+\end{tabular}
+
+\vspace{1cm}
+\section{Calculations (20 points)}
+
+\begin{equation*}
+\mathbf{q_1} = -\begin{pmatrix} r_1c_1gm_1\\ 0 \\ 0 \end{pmatrix}
+\end{equation*}
+
+\begin{equation*}
+\mathbf{q_2} = -\begin{pmatrix} \left(L_1c_1 + r_2s_{12}\right)gm_2 \\ r_2s_{12}gm_2 \\ 0 \end{pmatrix} \\
+\end{equation*}
+
+\begin{equation*}
+\mathbf{q_3} = -\begin{pmatrix} \left(L_1c_1 + L_2s_{12} + r_3s_{123}\right)gm_3 \\ \left(L_2s_{12} + r_3s_{123}\right)gm_3 \\ r_3s_{123}gm_3 \end{pmatrix} \\
+\end{equation*}
+
+
+\begin{align*}
+G\left(\mathbf{q_1},\mathbf{q_2},\mathbf{q_3}\right) &= \mathbf{q_1} + \mathbf{q_2} + \mathbf{q_3} \\
+&= -\begin{pmatrix} r_1c_1m_1 + \left(L_1c_1 + r_2s_{12}\right)m_2 + \left(L_1c_1 + L_2s_{12} + r_3s_{123}\right)m_3 \\ r_2s_{12}m_2 + \left(L_2s_{12} + r_3s_{123}\right)m_3 \\ r_3s_{123}m_3 \end{pmatrix} * g
+\end{align*}
+
+\newpage
+
+\section{Implementations}
+\subsection*{2. Tune the controllers}
+
+\begin{enumerate}[label=(\alph*)]
+\item What kind of behaviors do you observe with different gains?
+    \begin{description}
+    In a P-controller, the torque applied to a joint is proportional to the position gain $kp$. $kp$ scales the difference between the current angle $q$ and the desired angle $q_{des}$ of the joint. Therefore, the torque increases with the maximisation of the difference between the angles. \\
+    We observed that the joints move very fast and responsive for a large $k_{p}$. This can cause the joints to overshoot and oscillate. It can also exceed the torque limits.
+    If $k_{p}$ is set very small, the torque applied can be to small to achieve the desired angles. \\
+    Due to the dependence of an optimal torque on disturbances such as gravity, the P-Controller is not able to meet the criteria equally for each possible movement. We tried to fine-tune the controller based on the 10° step.
+     Our first priority was not to extend the torque limits. From there we further reduced $k_{p}$ to reduce the oscillation. Finally we chose $k_{p} = [470,270,5]$. For all joints, we observed only one oscillation and came relatively close ($\sim 2^\circ  - 5^\circ$) to the desired angles in a reasonable time. We tuned the values for each joint individually, from inner to outer, as the inner joint needs the highest torque.
+    \end{description}
+\item Why are well tuned gains different for each joint?
+    \begin{description}
+     The $k_{p}$ values are different for each joint due to the differing torque requirements needed to move them. Each joint has to move a different mass. Therefore it is differently affected by disturbances such as gravity. The highest force is on joint 1 because it has to support the highest mass and therefore needs the largest $k_{p}$ value.
+     \end{description}
+\end{enumerate}
+
+\subsection*{3. Document Behavior}
+    \begin{description}    
+    \item
+ We were able to get a satisfactory  result for the movement from [0,0,0] to [10,10,10] without exceeding the torque limits with only little overshoot.
+\end{description}
+
+% \newpage
+% \begin{figure}[h!]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{bilder/3_J1.png}
+%     \caption{njmoveControl : Joint 1}
+% \end{figure}
+
+% \newpage
+% \begin{figure}[h!]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{bilder/3_J2.png}
+%     \caption{njmoveControl : Joint 2}
+% \end{figure}
+
+% \newpage
+% \begin{figure}[h!]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{bilder/3_J3.png}
+%     \caption{njmoveControl : Joint 3}
+% \end{figure}
+
+\begin{figure}[h!]
+\centering
+\adjustbox{center=\textwidth}{\includegraphics[width=\textwidth]{joint-time-470-270-5.png}}
+\caption{Joint angle (in rad) over time (in s) of njmoveControl with $k_{p} = [470, 270, 5]$}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\adjustbox{center=\textwidth}{\includegraphics[width=\textwidth]{torque-time.png}}
+\caption{Torque (in Nm) over time (in s) of njmoveControl with $k_{p} = [470, 270, 5]$}
+\end{figure}
+
+\clearpage
+\newpage
+
+\subsection*{6. njgotoControl() }
+\begin{figure}[h!]
+\centering
+\adjustbox{center=\textwidth}{\includegraphics[width=\textwidth]{njgo-400-200-5.png}}
+\caption{Joint angle (in rad) over time (in s) of njgotoControl with $k_{p} = [400, 200, 5]$}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\adjustbox{center=\textwidth}{\includegraphics[width=\textwidth]{torque-njgo-400-200-5.png}}
+\caption{Torque (in Nm) over time (in s) of njgotoControl with $k_{p} = [400, 200, 5]$}
+\end{figure}
+
+\clearpage
+
+% %\newpage
+% \begin{figure}[h!]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{bilder/6_J1.png}
+%     \caption{njgotoControl : Joint 1}
+% \end{figure}
+
+% \newpage
+% \begin{figure}[h!]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{bilder/6_J2.png}
+%     \caption{njgotoControl : Joint 2}
+% \end{figure}
+
+% \newpage
+% \begin{figure}[h!]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{bilder/6_J3.png}
+%     \caption{njgotoControl : Joint 3}
+% \end{figure}
+
+\newpage
+\subsection*{7. jgotoControl() }
+\begin{enumerate}[label=(\alph*)]
+\item Why can the gains $k_{p}$ now be higher compared to the P-controller?
+    \begin{description}
+    The D-Controller provides feedback that is inversely proportional to the angular velocity, allowing a higher $k_{p}$ without oscillation.
+    \end{description}
+\end{enumerate}
+
+\begin{figure}[h!]
+\centering
+\adjustbox{center=\textwidth}{\includegraphics[width=\textwidth]{joint-jgo-900-500-100.png}}
+\caption{Joint angle (in rad) over time (in s) of jgotoControl  with $k_{p}= [900, 500, 100], k_{v} = [200, 100, 10]$}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\adjustbox{center=\textwidth}{\includegraphics[width=\textwidth]{torque-900-200-100.png}}
+\caption{Torque (in Nm) over time (in s) of jgotoControl with $k_{p}= [900, 500, 100], k_{v} = [200, 100, 10]$}
+\end{figure}
+% %\newpage
+% \begin{figure}[h!]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{bilder/7_J1.png}
+%     \caption{jgotoControl : Joint 1}
+% \end{figure}
+
+% \newpage
+% \begin{figure}[h!]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{bilder/7_J2.png}
+%     \caption{jgotoControl : Joint 2}
+% \end{figure}
+
+% \newpage
+% \begin{figure}[h!]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{bilder/7_J3.png}
+%     \caption{jgotoControl : Joint 3}
+% \end{figure}
+
+
+\end{document}

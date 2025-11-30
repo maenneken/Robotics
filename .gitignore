@@ -1,0 +1,7 @@
+.DS_Store
+.idea
+cmake-build-debug
+build
+joint-time.png
+torque-time.png
+
